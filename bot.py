@@ -5,7 +5,9 @@ from telegram.ext import (
     Application,
     CommandHandler,
     CallbackQueryHandler,
+    MessageHandler,
     ContextTypes,
+    filters,
 )
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
@@ -210,6 +212,7 @@ def main():
 
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CallbackQueryHandler(button_handler))
+    app.add_handler(MessageHandler(filters.VIDEO, get_video_id))
 
     app.run_webhook(
         listen="0.0.0.0",
@@ -220,6 +223,21 @@ def main():
         drop_pending_updates=True,
     )
 
+
+async def get_video_id(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user = update.effective_user
+
+    if not user or user.username != ADMIN_USERNAME:
+        return
+
+    video = update.message.video
+
+    if video:
+        await update.message.reply_text(
+            "Your video file ID:\n\n"
+            f"`{video.file_id}`",
+            parse_mode="Markdown",
+        )
 
 if __name__ == "__main__":
     main()
